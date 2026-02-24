@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sushi Gen | Fresh Sushi & Japanese Cuisine in Winnipeg</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Geist -->
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { font-family: 'Geist', sans-serif; }
+        body {
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        .text-red-accent { color: #ea0000; }
+        .bg-red-accent { background-color: #ea0000; }
+        .border-red-accent { border-color: #ea0000; }
+        .hover\:bg-red-accent:hover { background-color: #ea0000; }
+
+        html { scroll-behavior: smooth; }
+
+        /* ---------- Animation Classes ---------- */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stagger-children > * {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .stagger-children.visible > * {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .stagger-children.visible > *:nth-child(1) { transition-delay: 0.1s; }
+        .stagger-children.visible > *:nth-child(2) { transition-delay: 0.2s; }
+        .stagger-children.visible > *:nth-child(3) { transition-delay: 0.3s; }
+        .stagger-children.visible > *:nth-child(4) { transition-delay: 0.4s; }
+        .stagger-children.visible > *:nth-child(5) { transition-delay: 0.5s; }
+        .stagger-children.visible > *:nth-child(6) { transition-delay: 0.6s; }
+        .stagger-children.visible > *:nth-child(7) { transition-delay: 0.7s; }
+        .stagger-children.visible > *:nth-child(8) { transition-delay: 0.8s; }
+
+        /* ---------- Marquee ---------- */
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            animation: marquee 20s linear infinite;
+        }
+
+        /* ---------- Custom Cursor ---------- */
+        .custom-cursor {
+            width: 8px;
+            height: 8px;
+            background: #ea0000;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease-out;
+            display: none;
+        }
+        @media (min-width: 768px) {
+            .custom-cursor { display: block; }
+        }
+
+        /* ---------- Menu Card ---------- */
+        .menu-card {
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.4s ease;
+            will-change: transform;
+        }
+        .menu-card:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 25px 35px -10px rgba(234, 0, 0, 0.4);
+        }
+
+        /* ---------- Hero Parallax ---------- */
+        .hero-parallax {
+            transform: translateY(0);
+            transition: transform 0.1s linear;
+        }
+
+        /* ---------- Rating Bar ---------- */
+        .rating-bar {
+            height: 6px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .rating-bar-fill {
+            height: 100%;
+            background-color: #fbbf24;
+            width: 0;
+            transition: width 1s ease;
+        }
+        .visible .rating-bar-fill {
+            width: var(--width);
+        }
+
+        /* ---------- Masonry Gallery (CSS Columns) ---------- */
+        .masonry-gallery {
+            column-count: 3;
+            column-gap: 1rem;
+        }
+        .masonry-gallery img {
+            width: 100%;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            break-inside: avoid;
+            transition: transform 0.3s ease;
+        }
+        .masonry-gallery img:hover {
+            transform: scale(1.02);
+        }
+        @media (max-width: 768px) {
+            .masonry-gallery { column-count: 2; }
+        }
+        @media (max-width: 480px) {
+            .masonry-gallery { column-count: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor" id="cursor"></div>
+
+    <!-- Sticky Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/10">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="#" class="text-2xl font-bold tracking-wider text-white">Sushi Gen</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#menu" class="text-sm uppercase tracking-wider hover:text-red-accent transition">Menu</a>
+                <a href="#about" class="text-sm uppercase tracking-wider hover:text-red-accent transition">About</a>
+                <a href="#reviews" class="text-sm uppercase tracking-wider hover:text-red-accent transition">Reviews</a>
+                <a href="#gallery" class="text-sm uppercase tracking-wider hover:text-red-accent transition">Gallery</a>
+                <a href="#contact" class="text-sm uppercase tracking-wider hover:text-red-accent transition">Contact</a>
+                <a href="#" class="ml-4 px-5 py-2 bg-red-accent text-white rounded-full text-sm font-medium hover:bg-red-700 transition shadow-lg shadow-red-600/30">Order Online</a>
+            </div>
+            <button id="menuBtn" class="md:hidden text-white text-2xl"><i class="fas fa-bars"></i></button>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden bg-black/95 px-6 py-4 space-y-3 border-t border-white/10">
+            <a href="#menu" class="block text-sm uppercase">Menu</a>
+            <a href="#about" class="block text-sm uppercase">About</a>
+            <a href="#reviews" class="block text-sm uppercase">Reviews</a>
+            <a href="#gallery" class="block text-sm uppercase">Gallery</a>
+            <a href="#contact" class="block text-sm uppercase">Contact</a>
+            <a href="#" class="block text-center px-4 py-2 bg-red-accent rounded-full text-sm font-medium">Order Online</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section with Parallax -->
+        <section id="hero" class="relative h-screen flex items-center justify-center text-center overflow-hidden">
+            <div class="absolute inset-0 hero-parallax" id="heroImage">
+                <img src="https://images.unsplash.com/photo-1617196035154-1e7e6e28b0db?q=80&w=2070&auto=format&fit=crop" alt="Sushi platter" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black/50"></div>
+            </div>
+            <div class="relative z-10 max-w-4xl mx-auto px-6">
+                <h1 class="text-6xl md:text-8xl font-bold tracking-tighter text-white mb-4 animate-pulse">Sushi Gen</h1>
+                <p class="text-xl md:text-2xl text-white/90 mb-4">Fresh Sushi. Authentic Taste. Modern Experience.</p>
+                <p class="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-8">Understated Japanese restaurant offering teriyaki, bento boxes, noodles, tempura and classic sushi alongside an all-you-can-eat menu.</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="#menu" class="px-6 py-3 rounded-full border border-white/30 text-white hover:bg-white/10 transition">View Menu</a>
+                    <a href="#" class="px-6 py-3 rounded-full bg-red-accent text-white hover:bg-red-700 transition shadow-lg shadow-red-600/30">Place Order</a>
+                    <a href="tel:+12048857888" class="px-6 py-3 rounded-full border border-white/30 text-white hover:bg-white/10 transition">Call Now (+1 204-885-7888)</a>
+                </div>
+            </div>
+            <div class="absolute left-6 bottom-1/2 transform -translate-y-1/2 rotate-90 origin-left text-xs tracking-widest text-white/40 hidden lg:block">SUSHI</div>
+            <div class="absolute bottom-6 right-6 text-xs text-white/40">Since 2025</div>
+        </section>
+
+        <!-- About Section - No Overlapping Images -->
+        <section id="about" class="py-24 bg-black fade-up">
+            <div class="container mx-auto px-6">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="grid grid-cols-2 gap-4">
+                        <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?q=80&w=2050&auto=format&fit=crop" alt="Bright dining area" class="rounded-lg shadow-2xl w-full h-64 object-cover">
+                        <img src="https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?q=80&w=1887&auto=format&fit=crop" alt="Sushi counter" class="rounded-lg shadow-2xl w-full h-64 object-cover">
+                    </div>
+                    <div>
+                        <h2 class="text-5xl md:text-6xl font-bold leading-tight">
+                            <span class="block">Recently</span>
+                            <span class="block text-red-accent">Renovated</span>
+                        </h2>
+                        <p class="mt-6 text-white/70 text-lg leading-relaxed">
+                            Sushi Gen blends traditional Japanese flavors with a modern dining atmosphere in the heart of Winnipeg. After a full renovation, we've created a brighter, more open space while preserving the authentic taste you love. Our soft reopening is December 06, 2025 – we can't wait to welcome you!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Highlights -->
+        <section id="menu" class="py-24 bg-black/95 fade-up">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-5xl md:text-6xl font-bold">Menu Highlights</h2>
+                    <p class="text-white/60 mt-4 text-xl">All You Can Eat $30–40 per person • À la carte also available</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children">
+                    <!-- Card 1 - Replace src with your uploaded image -->
+                    <div class="menu-card bg-white/5 rounded-lg overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1617196035154-1e7e6e28b0db?q=80&w=2070&auto=format&fit=crop" alt="Sweet Potato Roll" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold">Sweet Potato Roll</h3>
+                            <p class="text-white/50 text-sm">Maki</p>
+                            <span class="inline-block mt-2 text-sm bg-red-accent/20 text-red-accent px-2 py-1 rounded-full">$30–40/person</span>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="menu-card bg-white/5 rounded-lg overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?q=80&w=2070&auto=format&fit=crop" alt="Small Rolls" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold">Small Rolls</h3>
+                            <p class="text-white/50 text-sm">Classic</p>
+                            <span class="inline-block mt-2 text-sm bg-red-accent/20 text-red-accent px-2 py-1 rounded-full">$30–40/person</span>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="menu-card bg-white/5 rounded-lg overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?q=80&w=2050&auto=format&fit=crop" alt="Salmon Sushi" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold">Salmon Sushi</h3>
+                            <p class="text-white/50 text-sm">Nigiri</p>
+                            <span class="inline-block mt-2 text-sm bg-red-accent/20 text-red-accent px-2 py-1 rounded-full">$30–40/person</span>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="menu-card bg-white/5 rounded-lg overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1626200418696-91dde9823ed8?q=80&w=1887&auto=format&fit=crop" alt="Tempura" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold">Tempura</h3>
+                            <p class="text-white/50 text-sm">Appetizer</p>
+                            <span class="inline-block mt-2 text-sm bg-red-accent/20 text-red-accent px-2 py-1 rounded-full">$30–40/person</span>
+                        </div>
+                    </div>
+                    <!-- Card 5 -->
+                    <div class="menu-card bg-white/5 rounded-lg overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1617196035154-1e7e6e28b0db?q=80&w=2070&auto=format&fit=crop" alt="Udon" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold">Udon</h3>
+                            <p class="text-white/50 text-sm">Noodle</p>
+                            <span class="inline-block mt-2 text-sm bg-red-accent/20 text-red-accent px-2 py-1 rounded-full">$30–40/person</span>
+                        </div>
+                    </div>
+                    <!-- Card 6 -->
+                    <div class="menu-card bg-white/5 rounded-lg overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=2070&auto=format&fit=crop" alt="Teriyaki" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold">Teriyaki</h3>
+                            <p class="text-white/50 text-sm">Entree</p>
+                            <span class="inline-block mt-2 text-sm bg-red-accent/20 text-red-accent px-2 py-1 rounded-full">$30–40/person</span>
+                        </div>
+                    </div>
+                    <!-- Card 7 -->
+                    <div class="menu-card bg-white/5 rounded-lg overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1600357514267-5c9f86ef92a3?q=80&w=2070&auto=format&fit=crop" alt="Bento Boxes" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold">Bento Boxes</h3>
+                            <p class="text-white/50 text-sm">Lunch Special</p>
+                            <span class="inline-block mt-2 text-sm bg-red-accent/20 text-red-accent px-2 py-1 rounded-full">$30–40/person</span>
+                        </div>
+                    </div>
+                    <!-- Card 8 -->
+                    <div class="menu-card bg-white/5 rounded-lg overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?q=80&w=1887&auto=format&fit=crop" alt="All You Can Eat" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold">All You Can Eat</h3>
+                            <p class="text-white/50 text-sm">Dinner</p>
+                            <span class="inline-block mt-2 text-sm bg-red-accent/20 text-red-accent px-2 py-1 rounded-full">$30–40/person</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-center text-white/40 text-sm mt-8">*Images are placeholders. Replace with your own photos.</p>
+            </div>
+        </section>
+
+        <!-- Reviews Section -->
+        <section id="reviews" class="py-24 bg-black fade-up">
+            <div class="container mx-auto px-6">
+                <h2 class="text-5xl md:text-6xl font-bold text-center mb-16">Customer Reviews</h2>
+
+                <!-- Rating Summary -->
+                <div class="max-w-2xl mx-auto text-center mb-12">
+                    <div class="inline-flex items-center gap-2 text-4xl text-yellow-400">
+                        <span>⭐ 3.9</span>
+                        <span class="text-lg text-white/60">(837 reviews)</span>
+                    </div>
+                    <div class="max-w-md mx-auto mt-6 space-y-2 text-left">
+                        <!-- 5 star -->
+                        <div class="flex items-center gap-2">
+                            <span class="w-12 text-sm">5 star</span>
+                            <div class="rating-bar flex-1">
+                                <div class="rating-bar-fill" style="--width:60%"></div>
+                            </div>
+                            <span class="w-12 text-sm text-right">60%</span>
+                        </div>
+                        <!-- 4 star -->
+                        <div class="flex items-center gap-2">
+                            <span class="w-12 text-sm">4 star</span>
+                            <div class="rating-bar flex-1">
+                                <div class="rating-bar-fill" style="--width:20%"></div>
+                            </div>
+                            <span class="w-12 text-sm text-right">20%</span>
+                        </div>
+                        <!-- 3 star -->
+                        <div class="flex items-center gap-2">
+                            <span class="w-12 text-sm">3 star</span>
+                            <div class="rating-bar flex-1">
+                                <div class="rating-bar-fill" style="--width:10%"></div>
+                            </div>
+                            <span class="w-12 text-sm text-right">10%</span>
+                        </div>
+                        <!-- 2 star -->
+                        <div class="flex items-center gap-2">
+                            <span class="w-12 text-sm">2 star</span>
+                            <div class="rating-bar flex-1">
+                                <div class="rating-bar-fill" style="--width:5%"></div>
+                            </div>
+                            <span class="w-12 text-sm text-right">5%</span>
+                        </div>
+                        <!-- 1 star -->
+                        <div class="flex items-center gap-2">
+                            <span class="w-12 text-sm">1 star</span>
+                            <div class="rating-bar flex-1">
+                                <div class="rating-bar-fill" style="--width:5%"></div>
+                            </div>
+                            <span class="w-12 text-sm text-right">5%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial Cards -->
+                <div class="grid md:grid-cols-3 gap-6 stagger-children">
+                    <div class="bg-white/5 p-6 rounded-lg">
+                        <p class="text-white/80 italic">"Amazing sushi, great all you can eat menu, super friendly staff!"</p>
+                        <div class="mt-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gray-600"></div>
+                            <div>
+                                <p class="font-medium">Alex Chen</p>
+                                <p class="text-sm text-white/50">Google Reviewer</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white/5 p-6 rounded-lg">
+                        <p class="text-white/80 italic">"Always have a pleasant experience there: food, service and atmosphere."</p>
+                        <div class="mt-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gray-600"></div>
+                            <div>
+                                <p class="font-medium">Jamie Kim</p>
+                                <p class="text-sm text-white/50">Google Reviewer</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white/5 p-6 rounded-lg">
+                        <p class="text-white/80 italic">"Fresh and fast service after renovation. Spacious and brighter dining room."</p>
+                        <div class="mt-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gray-600"></div>
+                            <div>
+                                <p class="font-medium">Taylor Wong</p>
+                                <p class="text-sm text-white/50">Google Reviewer</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-10">
+                    <a href="#" class="inline-block px-6 py-2 border border-white/20 rounded-full text-sm hover:bg-white/10 transition">Write a Review</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gallery Section - Masonry Layout (Mixed Images) -->
+        <section id="gallery" class="py-24 bg-black/95 fade-up">
+            <div class="container mx-auto px-6">
+                <h2 class="text-5xl md:text-6xl font-bold text-center mb-4">Gallery</h2>
+                <p class="text-center text-white/60 mb-12">A glimpse into Sushi Gen</p>
+                <div class="masonry-gallery">
+                    <img src="https://images.unsplash.com/photo-1617196035154-1e7e6e28b0db?q=80&w=2070&auto=format&fit=crop" alt="Sushi platter">
+                    <img src="https://images.unsplash.com/photo-1626200418696-91dde9823ed8?q=80&w=1887&auto=format&fit=crop" alt="Tempura">
+                    <img src="https://images.unsplash.com/photo-1600357514267-5c9f86ef92a3?q=80&w=2070&auto=format&fit=crop" alt="Bento Box">
+                    <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?q=80&w=2050&auto=format&fit=crop" alt="Dining interior">
+                    <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?q=80&w=2070&auto=format&fit=crop" alt="Small rolls">
+                    <img src="https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?q=80&w=1887&auto=format&fit=crop" alt="Sushi bar">
+                    <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=2070&auto=format&fit=crop" alt="Teriyaki">
+                    <img src="https://images.unsplash.com/photo-1617196035154-1e7e6e28b0db?q=80&w=2070&auto=format&fit=crop" alt="Udon">
+                    <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?q=80&w=2050&auto=format&fit=crop" alt="Street view">
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-24 bg-black fade-up">
+            <div class="container mx-auto px-6">
+                <div class="grid lg:grid-cols-2 gap-12 items-start">
+                    <div>
+                        <h2 class="text-5xl md:text-6xl font-bold mb-4">Visit Us</h2>
+                        <p class="text-white/60 text-xl mb-8">We'd love to serve you</p>
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-xl font-medium mb-2">📍 Address</h3>
+                                <p class="text-white/70">500 Portage Ave, Winnipeg, MB R3C 3X1, Canada</p>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-medium mb-2">📞 Phone</h3>
+                                <a href="tel:+12048857888" class="text-white/70 hover:text-white">+1 204-885-7888</a>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-medium mb-2">🕒 Hours</h3>
+                                <p class="text-white/70">Opens 11:00 AM – Closes 10:00 PM</p>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-medium mb-2">🛵 Service Options</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-white/10 rounded-full text-sm">Dine-in ✓</span>
+                                    <span class="px-3 py-1 bg-white/10 rounded-full text-sm">Takeout ✓</span>
+                                    <span class="px-3 py-1 bg-white/10 rounded-full text-sm">Delivery ✓</span>
+                                </div>
+                            </div>
+                            <div class="mt-6 aspect-video w-full overflow-hidden rounded-lg">
+                                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2572.537842873977!2d-97.142123184491!3d49.88894477940094!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x52ea715b8f1b4b5b%3A0x2b8b8b8b8b8b8b8b!2s500%20Portage%20Ave%2C%20Winnipeg%2C%20MB%20R3C%203X1!5e0!3m2!1sen!2sca!4v1234567890" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hidden lg:block">
+                        <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=2070&auto=format&fit=crop" alt="Sushi close-up" class="rounded-lg shadow-2xl">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-white/10">
+        <div class="py-6 border-b border-white/10 overflow-hidden">
+            <div class="animate-marquee whitespace-nowrap text-4xl font-bold tracking-widest text-white/20">
+                <span class="mx-4">Sushi Gen</span><span class="mx-4 text-red-accent">•</span>
+                <span class="mx-4">Fresh Sushi</span><span class="mx-4 text-red-accent">•</span>
+                <span class="mx-4">Authentic Taste</span><span class="mx-4 text-red-accent">•</span>
+                <span class="mx-4">Modern Experience</span><span class="mx-4 text-red-accent">•</span>
+                <span class="mx-4">Sushi Gen</span><span class="mx-4 text-red-accent">•</span>
+                <span class="mx-4">Fresh Sushi</span><span class="mx-4 text-red-accent">•</span>
+                <span class="mx-4">Authentic Taste</span><span class="mx-4 text-red-accent">•</span>
+                <span class="mx-4">Modern Experience</span><span class="mx-4 text-red-accent">•</span>
+            </div>
+        </div>
+        <div class="container mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div><h4 class="text-white font-bold mb-4">Sushi Gen</h4>
+                <ul class="space-y-2 text-white/60">
+                    <li><a href="#menu" class="hover:text-white">Menu</a></li>
+                    <li><a href="#about" class="hover:text-white">About</a></li>
+                    <li><a href="#reviews" class="hover:text-white">Reviews</a></li>
+                    <li><a href="#gallery" class="hover:text-white">Gallery</a></li>
+                </ul>
+            </div>
+            <div><h4 class="text-white font-bold mb-4">Contact</h4>
+                <ul class="space-y-2 text-white/60">
+                    <li><a href="#contact" class="hover:text-white">Visit Us</a></li>
+                    <li><a href="#" class="hover:text-white">Order Online</a></li>
+                    <li><a href="tel:+12048857888" class="hover:text-white">Call Now</a></li>
+                </ul>
+            </div>
+            <div><h4 class="text-white font-bold mb-4">Follow</h4>
+                <ul class="space-y-2 text-white/60">
+                    <li><a href="#" class="hover:text-white"><i class="fab fa-instagram mr-2"></i>Instagram</a></li>
+                    <li><a href="#" class="hover:text-white"><i class="fab fa-facebook mr-2"></i>Facebook</a></li>
+                </ul>
+            </div>
+            <div class="text-right">
+                <p class="text-white/40 text-sm">© 2025 Sushi Gen</p>
+                <p class="text-white/40 text-sm">Fresh sushi in the heart of Winnipeg</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Custom cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.transform = `translate(${e.clientX - 4}px, ${e.clientY - 4}px)`;
+        });
+
+        // Mobile menu toggle
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('#mobileMenu a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Parallax effect on hero
+        const heroImage = document.getElementById('heroImage');
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            if (heroImage) {
+                heroImage.style.transform = `translateY(${scrollY * 0.3}px)`;
+            }
+        });
+
+        // Intersection Observer for fade-up and stagger
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.2, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.fade-up, .stagger-children').forEach(el => observer.observe(el));
+
+        // Ensure all sections are observed
+        document.querySelectorAll('section').forEach(section => {
+            if (!section.classList.contains('fade-up') && !section.classList.contains('stagger-children')) {
+                section.classList.add('fade-up');
+                observer.observe(section);
+            }
+        });
+    </script>
+</body>
+</html>
